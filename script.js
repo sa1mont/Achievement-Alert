@@ -157,6 +157,8 @@ function playNextAchievement() {
 
     createParticles(data.rarity);
 
+    playAchievementSound(data.rarity);
+
     setTimeout(hideAchievement, 4000);
 }
 
@@ -189,6 +191,8 @@ const buttons = document.querySelectorAll("[data-achievement]");
 
 buttons.forEach((button) => {
     button.addEventListener("click", () => {
+        prepareAudio();
+
         const id = button.dataset.achievement;
 
         unlockAchievement(id);
