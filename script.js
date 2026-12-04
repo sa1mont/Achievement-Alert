@@ -58,7 +58,10 @@ function createParticles(rarity) {
         return;
     }
 
-    const count = particleConfig[rarity] ?? 0;
+    const count = Math.round(
+        (particleConfig[rarity] ?? 0) *
+        widgetSettings.particles / 100
+    );
 
     const fragment = document.createDocumentFragment();
 
@@ -159,7 +162,10 @@ function playNextAchievement() {
 
     playAchievementSound(data.rarity);
 
-    setTimeout(hideAchievement, 4000);
+    setTimeout(
+        hideAchievement,
+        widgetSettings.duration * 1000
+    );
 }
 
 function hideAchievement() {

@@ -1,8 +1,6 @@
 let audioContext = null;
 let audioReady = Promise.resolve(false);
 
-let soundVolume = 0.5;
-
 function prepareAudio() {
     try {
         if (!audioContext) {
@@ -37,7 +35,7 @@ function playTone(frequency, start, duration, type) {
 
     const peak = Math.max(
         0.0001,
-        0.12 * soundVolume
+        0.12 * (widgetSettings.volume / 100)
     );
 
     gain.gain.setValueAtTime(0.0001, start);
@@ -104,7 +102,7 @@ async function playAchievementSound(rarity) {
             !ready ||
             audioContext?.state !== "running" ||
             performance.now() - requestedAt > 1000 ||
-            soundVolume <= 0
+            widgetSettings.volume <= 0
         ) {
             return;
         }

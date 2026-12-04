@@ -47,10 +47,28 @@ button {
     );
     border: 1px solid rgb(var(--accent-rgb));
     border-radius: 12px;
+
+    --slide-distance: 120%;
+    --bounce-distance: -8px;
+
+    pointer-events: none;
 }
 
 .achievement[hidden] {
     display: none;
+}
+
+.achievement[data-position$="-left"] {
+    left: 30px;
+    right: auto;
+
+    --slide-distance: -120%;
+    --bounce-distance: 8px;
+}
+
+.achievement[data-position^="bottom-"] {
+    top: auto;
+    bottom: 30px;
 }
 
 .achievement-particles {
@@ -134,7 +152,7 @@ button {
 @keyframes achievement-enter {
     from {
         opacity: 0;
-        transform: translateX(120%) scale(0.95);
+        transform: translateX(var(--slide-distance)) scale(0.95);
     }
 
     to {
@@ -151,7 +169,7 @@ button {
 
     to {
         opacity: 0;
-        transform: translateX(120%);
+        transform: translateX(var(--slide-distance));
     }
 }
 
@@ -304,12 +322,12 @@ button {
 @keyframes legendary-enter {
     0% {
         opacity: 0;
-        transform: translateX(120%) scale(0.85);
+        transform: translateX(var(--slide-distance)) scale(0.85);
     }
 
     70% {
         opacity: 1;
-        transform: translateX(-8px) scale(1.03);
+        transform: translateX(var(--bounce-distance)) scale(1.03);
     }
 
     100% {
@@ -385,4 +403,52 @@ button {
     .achievement-particles {
         display: none;
     }
+}
+
+.settings-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    margin: 16px 0 0;
+    padding: 16px;
+    min-width: 0;
+
+    background: #171d28;
+    border: 1px solid #374151;
+    border-radius: 10px;
+}
+
+.settings-panel legend {
+    padding: 0 8px;
+    color: #e9b95d;
+    font-weight: bold;
+}
+
+.settings-panel label {
+    font-size: 13px;
+    color: #d1d5db;
+}
+
+.settings-panel output {
+    color: #e9b95d;
+    font-weight: bold;
+}
+
+.settings-panel input[type="range"] {
+    width: 100%;
+    margin: 0;
+    accent-color: #e9b95d;
+    cursor: pointer;
+}
+
+.settings-panel select {
+    width: 100%;
+    padding: 10px;
+
+    background: #202735;
+    color: #ffffff;
+
+    border: 1px solid #374151;
+    border-radius: 6px;
 }
