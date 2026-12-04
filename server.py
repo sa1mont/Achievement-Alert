@@ -1,11 +1,11 @@
 import asyncio
 import json
-
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
-
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 app = FastAPI(title="Achievement Alert")
 
@@ -30,6 +30,26 @@ async def broadcast(message: dict):
 
         except (WebSocketDisconnect, RuntimeError, OSError):
             overlays.discard(client)
+            
+
+class AchievementData(BaseModel):
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        extra="forbid"
+    )
+
+    title: str = Field(min_length=1, max_length=80)
+    description: str = Field(max_length=160)
+    icon: str = Field(min_length=1, max_length=24)
+
+    rarity: Literal[
+        "common",
+        "rare",
+        "epic",
+        "legendary"
+    ]
+
+    reward: int = Field(ge=0, le=100000, strict=True)
 
 
 @app.websocket("/ws")
@@ -94,6 +114,18 @@ async def websocket_endpoint(
                     continue
 
                 event["id"] = achievement_id
+
+                if "achievement" in message:
+                    try:
+                        achievement = AchievementData.model_validate(
+                            message["achievement"]
+                        )
+
+                        event["achievement"] = achievement.model_dump()
+
+                    except ValidationError:
+                        print("Invalid achievement payload")
+                        continue
 
             async with state_lock:
                 latest_settings = settings

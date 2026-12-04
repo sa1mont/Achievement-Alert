@@ -131,6 +131,10 @@ function unlockAchievement(id) {
         return;
     }
 
+    enqueueAchievement(data);
+}
+
+function enqueueAchievement(data) {
     queue.push(data);
 
     playNextAchievement();
@@ -216,11 +220,13 @@ const connection = createConnection("overlay", {
                 widgetSettings.position;
         }
 
-        if (
-            message.type === "unlock" &&
-            Object.hasOwn(achievements, message.id)
-        ) {
-            unlockAchievement(message.id);
+        if (message.type === "unlock") {
+            if (message.achievement) {
+                enqueueAchievement(message.achievement);
+
+            } else if (Object.hasOwn(achievements, message.id)) {
+                unlockAchievement(message.id);
+            }
         }
     }
 });

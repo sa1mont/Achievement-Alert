@@ -9,103 +9,178 @@
     <script src="settings.js" defer></script>
     <script src="connection.js" defer></script>
     <script src="control.js" defer></script>
+    <script src="editor.js" defer></script>
 </head>
 <body>
-    <div class="test-panel">
-        <fieldset class="settings-panel">
-            <legend>Widget Settings</legend>
+    <main class="control-layout">
+        <div class="test-panel">
+            <fieldset class="settings-panel">
+                <legend>Widget Settings</legend>
 
-            <label for="setting-volume">
-                Громкость:
-                <output id="volume-value">50%</output>
-            </label>
+                <label for="setting-volume">
+                    Громкость:
+                    <output id="volume-value">50%</output>
+                </label>
 
-            <input
-                type="range"
-                id="setting-volume"
-                min="0"
-                max="100"
-                step="5"
-                value="50"
-            >
+                <input
+                    type="range"
+                    id="setting-volume"
+                    min="0"
+                    max="100"
+                    step="5"
+                    value="50"
+                >
 
-            <label for="setting-duration">
-                Время отображения:
-                <output id="duration-value">4 сек.</output>
-            </label>
+                <label for="setting-duration">
+                    Время отображения:
+                    <output id="duration-value">4 сек.</output>
+                </label>
 
-            <input
-                type="range"
-                id="setting-duration"
-                min="3"
-                max="10"
-                step="0.5"
-                value="4"
-            >
+                <input
+                    type="range"
+                    id="setting-duration"
+                    min="3"
+                    max="10"
+                    step="0.5"
+                    value="4"
+                >
 
-            <label for="setting-particles">
-                Интенсивность частиц:
-                <output id="particles-value">100%</output>
-            </label>
+                <label for="setting-particles">
+                    Интенсивность частиц:
+                    <output id="particles-value">100%</output>
+                </label>
 
-            <input
-                type="range"
-                id="setting-particles"
-                min="0"
-                max="200"
-                step="25"
-                value="100"
-            >
+                <input
+                    type="range"
+                    id="setting-particles"
+                    min="0"
+                    max="200"
+                    step="25"
+                    value="100"
+                >
 
-            <label for="setting-position">
-                Положение уведомления
-            </label>
+                <label for="setting-position">
+                    Положение уведомления
+                </label>
 
-            <select id="setting-position">
-                <option value="top-right">Сверху справа</option>
-                <option value="top-left">Сверху слева</option>
-                <option value="bottom-right">Снизу справа</option>
-                <option value="bottom-left">Снизу слева</option>
-            </select>
+                <select id="setting-position">
+                    <option value="top-right">Сверху справа</option>
+                    <option value="top-left">Сверху слева</option>
+                    <option value="bottom-right">Снизу справа</option>
+                    <option value="bottom-left">Снизу слева</option>
+                </select>
 
-            <button type="button" id="reset-settings">
-                Сбросить настройки
+                <button type="button" id="reset-settings">
+                    Сбросить настройки
+                </button>
+
+            </fieldset>
+            <a href="overlay.html"
+                target="_blank"
+                rel="noopener"
+                class="overlay-link">
+
+                    Открыть Overlay ↗
+
+            </a>
+            <h2>Achievement Alert</h2>
+
+            <div id="connection-status"
+                class="connection-status"
+                data-state="connecting">
+
+                Подключение...
+
+            </div>
+
+            <button data-achievement="first_commit">
+                Обычное достижение
             </button>
 
-        </fieldset>
-        <a href="overlay.html"
-            target="_blank"
-            rel="noopener"
-            class="overlay-link">
+            <button data-achievement="bug_hunter">
+                Редкое достижение
+            </button>
 
-                Открыть Overlay ↗
+            <button data-achievement="creator">
+                Эпическое достижение
+            </button>
 
-        </a>
-        <h2>Achievement Alert</h2>
-
-        <div id="connection-status"
-            class="connection-status"
-            data-state="connecting">
-
-            Подключение...
-
+            <button data-achievement="master">
+                Легендарное достижение
+            </button>
         </div>
 
-        <button data-achievement="first_commit">
-            Обычное достижение
-        </button>
+        <section class="editor-panel">
+            <h2>Achievement Editor</h2>
 
-        <button data-achievement="bug_hunter">
-            Редкое достижение
-        </button>
+            <form id="achievement-editor">
 
-        <button data-achievement="creator">
-            Эпическое достижение
-        </button>
+                <label for="editor-title">
+                    Название
+                </label>
+                <input id="editor-title"
+                    name="title"
+                    maxlength="80"
+                    required>
 
-        <button data-achievement="master">
-            Легендарное достижение
-        </button>
-    </div>
+                <label for="editor-description">
+                    Описание
+                </label>
+                <textarea id="editor-description"
+                        name="description"
+                        maxlength="160"
+                        rows="3"></textarea>
+
+                <label for="editor-icon">
+                    Иконка
+                </label>
+                <input id="editor-icon"
+                    name="icon"
+                    value="🏆"
+                    maxlength="24"
+                    required>
+
+                <label for="editor-rarity">
+                    Редкость
+                </label>
+                <select id="editor-rarity" name="rarity">
+                    <option value="common">Common</option>
+                    <option value="rare">Rare</option>
+                    <option value="epic">Epic</option>
+                    <option value="legendary">Legendary</option>
+                </select>
+
+                <label for="editor-reward">
+                    Награда (XP)
+                </label>
+                <input id="editor-reward"
+                    name="reward"
+                    type="number"
+                    min="0"
+                    max="100000"
+                    step="1"
+                    value="100"
+                    required>
+
+                <div class="editor-actions">
+                    <button type="submit" id="save-achievement">
+                        Создать достижение
+                    </button>
+
+                    <button type="button" id="cancel-edit" hidden>
+                        Отмена
+                    </button>
+                </div>
+
+            </form>
+
+            <p id="editor-status" aria-live="polite"></p>
+
+            <h3>Мои достижения</h3>
+
+            <div id="custom-achievements"></div>
+
+        </section>
+    </main>
 </body>
 </html>
