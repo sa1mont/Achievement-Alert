@@ -34,6 +34,65 @@ const achievements = {
 
 const achievement = document.getElementById("achievement");
 
+const particleLayer = achievement.querySelector(
+    ".achievement-particles"
+);
+
+const particleConfig = {
+    common: 0,
+    rare: 0,
+    epic: 18,
+    legendary: 36
+};
+
+function random(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+function createParticles(rarity) {
+    particleLayer.replaceChildren();
+
+    if (window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches) {
+        return;
+    }
+
+    const count = particleConfig[rarity] ?? 0;
+
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 0; i < count; i++) {
+        const particle = document.createElement("span");
+
+        particle.className = "achievement-particle";
+
+        const angle = random(0, Math.PI * 2);
+
+        const dx = Math.cos(angle) * random(70, 210);
+        const dy = Math.sin(angle) * random(25, 100);
+
+        particle.style.setProperty("--dx", `${dx}px`);
+        particle.style.setProperty("--dy", `${dy}px`);
+
+        particle.style.setProperty(
+            "--size", `${random(2, 6)}px`
+        );
+
+        particle.style.setProperty(
+            "--duration", `${random(750, 1300)}ms`
+        );
+
+        particle.style.setProperty(
+            "--delay", `${random(650, 950)}ms`
+        );
+
+        fragment.appendChild(particle);
+    }
+
+    particleLayer.appendChild(fragment);
+}
+
 const elements = {
     icon: achievement.querySelector(".achievement-icon"),
     label: achievement.querySelector(".achievement-label"),
@@ -96,6 +155,8 @@ function playNextAchievement() {
 
     achievement.classList.add("is-entering");
 
+    createParticles(data.rarity);
+
     setTimeout(hideAchievement, 4000);
 }
 
@@ -114,11 +175,14 @@ achievement.addEventListener("animationend", (event) => {
 
     achievement.hidden = true;
 
+    particleLayer.replaceChildren();
+
     achievement.classList.remove("is-leaving");
 
     isPlaying = false;
 
     playNextAchievement();
+
 });
 
 const buttons = document.querySelectorAll("[data-achievement]");

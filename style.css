@@ -22,6 +22,7 @@ button {
 
 .achievement {
     overflow: hidden;
+    isolation: isolate;
 
     box-shadow:
         0 8px 32px rgba(0, 0, 0, 0.4),
@@ -44,8 +45,7 @@ button {
         #202735,
         #111620
     );
-    border-color: rgb(var(--accent-rgb));
-    border: 1px solid #e9b95d;
+    border: 1px solid rgb(var(--accent-rgb));
     border-radius: 12px;
 }
 
@@ -53,8 +53,40 @@ button {
     display: none;
 }
 
+.achievement-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.achievement-particle {
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    width: var(--size);
+    height: var(--size);
+
+    background: rgb(var(--accent-rgb));
+
+    border-radius: 50%;
+    opacity: 0;
+
+    box-shadow: 0 0 8px rgb(var(--accent-rgb));
+
+    animation: particle-burst
+        var(--duration)
+        ease-out
+        var(--delay)
+        forwards;
+}
+
 .achievement-icon {
     font-size: 38px;
+    position: relative;
+    z-index: 2;
 
     display: flex;
     align-items: center;
@@ -65,13 +97,14 @@ button {
     flex-shrink: 0;
 
     background: rgba(var(--accent-rgb), 0.08);
-    border-color: rgba(var(--accent-rgb), 0.3);
-    border: 1px solid rgba(233, 185, 93, 0.3);
+    border: 1px solid rgba(var(--accent-rgb), 0.3);
     border-radius: 10px;
 }
 
 .achievement-content {
     flex: 1;
+    position: relative;
+    z-index: 2;
 }
 
 .achievement-label {
@@ -94,6 +127,8 @@ button {
 .achievement-reward {
     color: rgb(var(--accent-rgb));
     font-weight: bold;
+    position: relative;
+    z-index: 2;
 }
 
 @keyframes achievement-enter {
@@ -153,6 +188,7 @@ button {
 .achievement::before {
     content: "";
     position: absolute;
+    z-index: 1;
     inset: 0;
 
     background: linear-gradient(
@@ -176,17 +212,123 @@ button {
     }
 }
 
+@keyframes particle-burst {
+    0% {
+        opacity: 0;
+
+        transform:
+            translate(-50%, -50%)
+            scale(1);
+    }
+
+    20% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+            translate(-50%, -50%)
+            translate(var(--dx), var(--dy))
+            scale(0.35);
+    }
+}
+
 .achievement.is-entering::before {
     animation: shine 0.8s ease-out 0.35s both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .achievement.is-entering,
-    .achievement.is-leaving,
-    .achievement.is-entering .achievement-icon,
-    .achievement.is-entering::before {
-        animation-duration: 1ms;
-        animation-delay: 0ms;
+.achievement[data-rarity="common"].is-entering {
+    animation: achievement-enter 0.4s ease-out both;
+}
+
+.achievement[data-rarity="common"].is-entering::before,
+.achievement[data-rarity="common"].is-entering
+.achievement-icon {
+    animation: none;
+}
+
+.achievement[data-rarity="rare"].is-entering {
+    animation:
+        achievement-enter 0.6s ease-out both,
+        rarity-glow 1s ease-out 0.2s;
+}
+
+.achievement[data-rarity="epic"].is-entering {
+    animation:
+        achievement-enter 0.6s ease-out both,
+        rarity-glow 1.4s ease-out 0.2s;
+}
+
+/* .achievement[data-rarity="legendary"].is-entering {
+    animation:
+        legendary-enter 0.8s ease-out both,
+        rarity-glow 1.6s ease-out 0.2s;
+} */
+
+.achievement[data-rarity="legendary"].is-entering::after {
+    animation: legendary-flash 0.8s ease-out 0.2s both;
+}
+
+.achievement[data-rarity="legendary"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: radial-gradient(
+        ellipse at center,
+        rgba(255, 224, 150, 0.8),
+        transparent 80%
+    );
+
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes rarity-glow {
+    0%, 100% {
+        box-shadow:
+            0 8px 32px rgba(0, 0, 0, 0.4),
+            0 0 25px rgba(var(--accent-rgb), 0.2);
+    }
+
+    40% {
+        box-shadow:
+            0 8px 32px rgba(0, 0, 0, 0.4),
+            0 0 45px rgba(var(--accent-rgb), 0.65);
+    }
+}
+
+@keyframes legendary-enter {
+    0% {
+        opacity: 0;
+        transform: translateX(120%) scale(0.85);
+    }
+
+    70% {
+        opacity: 1;
+        transform: translateX(-8px) scale(1.03);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes legendary-flash {
+    0% {
+        opacity: 0;
+    }
+
+    25% {
+        opacity: 0.65;
+    }
+
+    100% {
+        opacity: 0;
     }
 }
 
@@ -229,4 +371,18 @@ button {
 
 .test-panel button:hover {
     background: #374151;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .achievement[data-rarity].is-entering,
+    .achievement[data-rarity].is-entering::before,
+    .achievement[data-rarity].is-entering::after,
+    .achievement[data-rarity].is-entering .achievement-icon {
+        animation-duration: 1ms;
+        animation-delay: 0ms;
+    }
+
+    .achievement-particles {
+        display: none;
+    }
 }
