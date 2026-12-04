@@ -1,0 +1,232 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px;
+    background: #0b1018;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #e9b95d;
+    color: #111;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.achievement {
+    overflow: hidden;
+
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.4),
+        0 0 25px rgba(var(--accent-rgb), 0.2);
+
+    position: fixed;
+    top: 30px;
+    right: 30px;
+
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    width: 440px;
+    max-width: calc(100% - 60px);
+    padding: 20px;
+
+    background: linear-gradient(
+        135deg,
+        #202735,
+        #111620
+    );
+    border-color: rgb(var(--accent-rgb));
+    border: 1px solid #e9b95d;
+    border-radius: 12px;
+}
+
+.achievement[hidden] {
+    display: none;
+}
+
+.achievement-icon {
+    font-size: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+
+    background: rgba(var(--accent-rgb), 0.08);
+    border-color: rgba(var(--accent-rgb), 0.3);
+    border: 1px solid rgba(233, 185, 93, 0.3);
+    border-radius: 10px;
+}
+
+.achievement-content {
+    flex: 1;
+}
+
+.achievement-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: rgb(var(--accent-rgb));
+}
+
+.achievement-title {
+    margin: 6px 0;
+    font-size: 20px;
+}
+
+.achievement-description {
+    margin: 0;
+    font-size: 13px;
+    color: #a1a1aa;
+}
+
+.achievement-reward {
+    color: rgb(var(--accent-rgb));
+    font-weight: bold;
+}
+
+@keyframes achievement-enter {
+    from {
+        opacity: 0;
+        transform: translateX(120%) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes achievement-exit {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateX(120%);
+    }
+}
+
+.achievement.is-entering {
+    animation: achievement-enter 0.6s
+        cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.achievement.is-leaving {
+    animation: achievement-exit 0.35s ease-in both;
+}
+
+@keyframes icon-pop {
+    0% {
+        opacity: 0;
+        transform: scale(0.3) rotate(-20deg);
+    }
+
+    65% {
+        opacity: 1;
+        transform: scale(1.2) rotate(8deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+}
+
+.achievement.is-entering .achievement-icon {
+    animation: icon-pop 0.55s ease-out 0.2s both;
+}
+
+.achievement::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        110deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.15) 48%,
+        transparent 66%
+    );
+
+    transform: translateX(-100%);
+    pointer-events: none;
+}
+
+@keyframes shine {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(100%);
+    }
+}
+
+.achievement.is-entering::before {
+    animation: shine 0.8s ease-out 0.35s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .achievement.is-entering,
+    .achievement.is-leaving,
+    .achievement.is-entering .achievement-icon,
+    .achievement.is-entering::before {
+        animation-duration: 1ms;
+        animation-delay: 0ms;
+    }
+}
+
+/* Цвета уровней редкости */
+
+.achievement[data-rarity="common"] {
+    --accent-rgb: 148, 163, 184;
+}
+
+.achievement[data-rarity="rare"] {
+    --accent-rgb: 96, 165, 250;
+}
+
+.achievement[data-rarity="epic"] {
+    --accent-rgb: 192, 132, 252;
+}
+
+.achievement[data-rarity="legendary"] {
+    --accent-rgb: 233, 185, 93;
+}
+
+.test-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    max-width: 250px;
+}
+
+.test-panel h2 {
+    margin-bottom: 10px;
+}
+
+.test-panel button {
+    background: #202735;
+    color: #ffffff;
+    border: 1px solid #374151;
+    transition: background 0.2s;
+}
+
+.test-panel button:hover {
+    background: #374151;
+}

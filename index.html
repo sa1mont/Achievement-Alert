@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Achievement Alert</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div class="test-panel">
+        <h2>Achievement Alert</h2>
+
+        <button data-achievement="first_commit">
+            Обычное достижение
+        </button>
+
+        <button data-achievement="bug_hunter">
+            Редкое достижение
+        </button>
+
+        <button data-achievement="creator">
+            Эпическое достижение
+        </button>
+
+        <button data-achievement="master">
+            Легендарное достижение
+        </button>
+    </div>
+
+    <div class="achievement"
+         id="achievement"
+         data-rarity="common"
+         hidden>
+
+        <div class="achievement-icon"></div>
+
+        <div class="achievement-content">
+
+            <div class="achievement-label"></div>
+
+            <h2 class="achievement-title"></h2>
+
+            <p class="achievement-description"></p>
+
+        </div>
+
+        <div class="achievement-reward"></div>
+
+    </div>
+
+</body>
+</html>
