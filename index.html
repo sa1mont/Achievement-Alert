@@ -7,8 +7,7 @@
 
     <link rel="stylesheet" href="style.css">
     <script src="settings.js" defer></script>
-    <script src="audio.js" defer></script>
-    <script src="script.js" defer></script>
+    <script src="control.js" defer></script>
 </head>
 <body>
     <div class="test-panel">
@@ -73,6 +72,14 @@
             </button>
 
         </fieldset>
+        <a href="overlay.html"
+            target="_blank"
+            rel="noopener"
+            class="overlay-link">
+
+                Открыть Overlay ↗
+
+        </a>
         <h2>Achievement Alert</h2>
 
         <button data-achievement="first_commit">
@@ -91,30 +98,5 @@
             Легендарное достижение
         </button>
     </div>
-
-    <div class="achievement"
-         id="achievement"
-         data-rarity="common"
-         hidden>
-
-        <div class="achievement-particles"
-            aria-hidden="true"></div>
-
-        <div class="achievement-icon"></div>
-
-        <div class="achievement-content">
-
-            <div class="achievement-label"></div>
-
-            <h2 class="achievement-title"></h2>
-
-            <p class="achievement-description"></p>
-
-        </div>
-
-        <div class="achievement-reward"></div>
-
-    </div>
-
 </body>
 </html>

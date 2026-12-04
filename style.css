@@ -452,3 +452,29 @@ button {
     border: 1px solid #374151;
     border-radius: 6px;
 }
+
+body.overlay-page {
+    margin: 0;
+    padding: 0;
+
+    min-height: 100vh;
+
+    background: transparent;
+    overflow: hidden;
+}
+
+.overlay-link {
+    display: block;
+
+    padding: 12px;
+    text-align: center;
+
+    background: rgba(233, 185, 93, 0.12);
+    color: #e9b95d;
+
+    border: 1px solid #e9b95d;
+    border-radius: 8px;
+
+    font-size: 13px;
+    text-decoration: none;
+}

@@ -7,16 +7,43 @@ const defaultSettings = {
     position: "top-right"
 };
 
+function normalizeSettings(data) {
+    const settings = {
+        ...defaultSettings,
+        ...data
+    };
+
+    const positions = [
+        "top-right",
+        "top-left",
+        "bottom-right",
+        "bottom-left"
+    ];
+
+    const clamp = (value, fallback, min, max) => {
+        return Number.isFinite(value)
+            ? Math.min(max, Math.max(min, value))
+            : fallback;
+    };
+
+    return {
+        volume: clamp(settings.volume, 50, 0, 100),
+        duration: clamp(settings.duration, 4, 3, 10),
+        particles: clamp(settings.particles, 100, 0, 200),
+
+        position: positions.includes(settings.position)
+            ? settings.position
+            : "top-right"
+    };
+}
+
 function loadSettings() {
     try {
         const saved = JSON.parse(
             localStorage.getItem(STORAGE_KEY)
         );
 
-        return {
-            ...defaultSettings,
-            ...saved
-        };
+        return normalizeSettings(saved);
 
     } catch (error) {
         console.warn("Failed to load settings:", error);
@@ -37,55 +64,3 @@ function saveSettings() {
         console.warn("Failed to save settings:", error);
     }
 }
-
-const controls = {
-    volume: document.getElementById("setting-volume"),
-    duration: document.getElementById("setting-duration"),
-    particles: document.getElementById("setting-particles"),
-    position: document.getElementById("setting-position")
-};
-
-const settingsCard = document.getElementById("achievement");
-
-const resetButton = document.getElementById("reset-settings");
-
-function applySettings() {
-    controls.volume.value = widgetSettings.volume;
-    controls.duration.value = widgetSettings.duration;
-    controls.particles.value = widgetSettings.particles;
-    controls.position.value = widgetSettings.position;
-
-    document.getElementById("volume-value").textContent =
-        `${widgetSettings.volume}%`;
-
-    document.getElementById("duration-value").textContent =
-        `${widgetSettings.duration} сек.`;
-
-    document.getElementById("particles-value").textContent =
-        `${widgetSettings.particles}%`;
-
-    settingsCard.dataset.position = widgetSettings.position;
-}
-
-Object.entries(controls).forEach(([key, control]) => {
-    const eventName =
-        key === "position" ? "change" : "input";
-
-    control.addEventListener(eventName, () => {
-        widgetSettings[key] = key === "position"
-            ? control.value
-            : Number(control.value);
-
-        applySettings();
-        saveSettings();
-    });
-});
-
-resetButton.addEventListener("click", () => {
-    widgetSettings = { ...defaultSettings };
-
-    applySettings();
-    saveSettings();
-});
-
-applySettings();

@@ -193,14 +193,33 @@ achievement.addEventListener("animationend", (event) => {
 
 });
 
-const buttons = document.querySelectorAll("[data-achievement]");
+const channel = new BroadcastChannel("achievement-alert");
 
-buttons.forEach((button) => {
-    button.addEventListener("click", () => {
-        prepareAudio();
+achievement.dataset.position = widgetSettings.position;
 
-        const id = button.dataset.achievement;
+channel.addEventListener("message", (event) => {
+    const message = event.data;
 
-        unlockAchievement(id);
-    });
+    if (!message || typeof message !== "object") {
+        return;
+    }
+
+    if (
+        message.type === "settings" ||
+        message.type === "unlock"
+    ) {
+        widgetSettings = normalizeSettings(message.settings);
+
+        achievement.dataset.position =
+            widgetSettings.position;
+    }
+
+    if (
+        message.type === "unlock" &&
+        Object.hasOwn(achievements, message.id)
+    ) {
+        unlockAchievement(message.id);
+    }
 });
+
+document.addEventListener("click", prepareAudio);
