@@ -36,10 +36,13 @@ function normalizeSettings(data) {
             ? settings.position
             : "top-right",
         
-        theme: ["default", "classic-rpg"]
-            .includes(settings.theme)
-                ? settings.theme
-                : "default"
+        theme: [
+            "default",
+            "classic-rpg",
+            "cyberpunk"
+        ].includes(settings.theme)
+            ? settings.theme
+            : "default"
     };
 }
 

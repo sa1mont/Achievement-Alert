@@ -49,6 +49,44 @@ function random(min, max) {
     return Math.random() * (max - min) + min;
 }
 
+function getParticleParameters(theme) {
+    switch (theme) {
+        case "classic-rpg":
+            return {
+                dx: random(-160, 160),
+                dy: -random(25, 65),
+
+                size: random(8, 13),
+                duration: random(1000, 1600),
+                delay: random(650, 850)
+            };
+
+        case "cyberpunk":
+            return {
+                dx: random(80, 190) *
+                    (Math.random() < 0.5 ? -1 : 1),
+
+                dy: random(-25, 25),
+
+                size: random(5, 9),
+                duration: random(400, 800),
+                delay: random(450, 700)
+            };
+
+        default:
+            const angle = random(0, Math.PI * 2);
+
+            return {
+                dx: Math.cos(angle) * random(70, 210),
+                dy: Math.sin(angle) * random(25, 100),
+
+                size: random(4, 9),
+                duration: random(750, 1300),
+                delay: random(800, 1000)
+            };
+    }
+}
+
 function createParticles(rarity) {
     particleLayer.replaceChildren();
 
@@ -57,6 +95,8 @@ function createParticles(rarity) {
     ).matches) {
         return;
     }
+
+    const theme = achievement.dataset.theme ?? "default";
 
     const count = Math.round(
         (particleConfig[rarity] ?? 0) *
@@ -70,24 +110,18 @@ function createParticles(rarity) {
 
         particle.className = "achievement-particle";
 
-        const angle = random(0, Math.PI * 2);
+        const params = getParticleParameters(theme);
 
-        const dx = Math.cos(angle) * random(70, 210);
-        const dy = Math.sin(angle) * random(25, 100);
-
-        particle.style.setProperty("--dx", `${dx}px`);
-        particle.style.setProperty("--dy", `${dy}px`);
+        particle.style.setProperty("--dx", `${params.dx}px`);
+        particle.style.setProperty("--dy", `${params.dy}px`);
+        particle.style.setProperty("--size", `${params.size}px`);
 
         particle.style.setProperty(
-            "--size", `${random(2, 6)}px`
+            "--duration", `${params.duration}ms`
         );
 
         particle.style.setProperty(
-            "--duration", `${random(750, 1300)}ms`
-        );
-
-        particle.style.setProperty(
-            "--delay", `${random(650, 950)}ms`
+            "--delay", `${params.delay}ms`
         );
 
         fragment.appendChild(particle);

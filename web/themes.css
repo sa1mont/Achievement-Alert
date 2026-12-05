@@ -167,20 +167,54 @@
 
 .achievement[data-theme="classic-rpg"]
 .achievement-particle {
+    top: 70%;
+
     border-radius: 0;
 
     clip-path: polygon(
         50% 0%,
-        60% 38%,
+        65% 35%,
         100% 50%,
-        60% 62%,
+        65% 65%,
         50% 100%,
-        40% 62%,
+        35% 65%,
         0% 50%,
-        40% 38%
+        35% 35%
     );
 
     background: rgb(var(--accent-rgb));
+
+    animation-name: rpg-particle-rise;
+    animation-timing-function: ease-out;
+}
+
+@keyframes rpg-particle-rise {
+    0% {
+        opacity: 0;
+
+        transform:
+            translate(-50%, -50%)
+            scale(0.9)
+            rotate(0deg);
+    }
+
+    15% {
+        opacity: 1;
+    }
+
+    65% {
+        opacity: 0.8;
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+            translate(-50%, -50%)
+            translate(var(--dx), var(--dy))
+            scale(0.4)
+            rotate(90deg);
+    }
 }
 
 @keyframes rpg-enter {
@@ -231,6 +265,265 @@
 @media (prefers-reduced-motion: reduce) {
     .achievement[data-theme="classic-rpg"].is-entering,
     .achievement[data-theme="classic-rpg"][data-rarity].is-entering {
+        animation-duration: 1ms;
+        animation-delay: 0ms;
+    }
+}
+
+/* ========================================
+   CYBERPUNK THEME
+======================================== */
+
+.achievement[data-theme="cyberpunk"] {
+    --cyber-shadow:
+        inset 0 0 20px rgba(34, 211, 238, 0.06),
+        0 8px 30px rgba(0, 0, 0, 0.5);
+
+    width: 490px;
+    padding: 22px;
+    gap: 16px;
+
+    font-family: Consolas, "Courier New", monospace;
+
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(34, 211, 238, 0.035) 0 1px,
+            transparent 1px 5px
+        ),
+
+        linear-gradient(
+            135deg,
+            #102b35,
+            #080d16 70%
+        );
+
+    border: 1px solid rgba(34, 211, 238, 0.5);
+    border-left: 4px solid rgb(var(--accent-rgb));
+
+    border-radius: 2px 16px 2px 16px;
+
+    box-shadow:
+        var(--cyber-shadow),
+        0 0 20px rgba(var(--accent-rgb), 0.25);
+}
+
+.achievement[data-theme="cyberpunk"]
+.achievement-frame {
+    display: block;
+
+    position: absolute;
+    inset: 6px;
+
+    border: none;
+
+    pointer-events: none;
+    z-index: 1;
+}
+
+.achievement[data-theme="cyberpunk"]
+.achievement-frame .corner {
+    width: 16px;
+    height: 16px;
+
+    border-color: #22d3ee;
+}
+
+.achievement[data-theme="cyberpunk"]
+.achievement-frame .corner::after {
+    width: 4px;
+    height: 4px;
+
+    background: #22d3ee;
+    box-shadow: 0 0 8px #22d3ee;
+
+    transform: none;
+}
+
+.achievement[data-theme="cyberpunk"]
+.achievement-icon {
+    width: 68px;
+    height: 68px;
+
+    border-radius: 0;
+
+    background: rgba(var(--accent-rgb), 0.08);
+
+    border: 1px solid rgba(var(--accent-rgb), 0.6);
+
+    clip-path: polygon(
+        0 0,
+        80% 0,
+        100% 20%,
+        100% 100%,
+        20% 100%,
+        0 80%
+    );
+
+    font-size: 34px;
+}
+
+.achievement[data-theme="cyberpunk"]
+.achievement-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.achievement[data-theme="cyberpunk"]
+.achievement-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+
+    text-shadow:
+        0 0 10px rgba(var(--accent-rgb), 0.5);
+}
+
+.achievement[data-theme="cyberpunk"]
+.achievement-label::before {
+    content: "[SYS] ";
+
+    color: #22d3ee;
+}
+
+.achievement[data-theme="cyberpunk"]
+.achievement-title {
+    font-size: 19px;
+    color: #e2e8f0;
+
+    text-shadow:
+        0 0 8px rgba(34, 211, 238, 0.18);
+}
+
+.achievement[data-theme="cyberpunk"]
+.achievement-description {
+    color: #8ba8b8;
+    font-size: 12px;
+}
+
+.achievement[data-theme="cyberpunk"]
+.achievement-reward {
+    padding: 8px;
+
+    background: rgba(var(--accent-rgb), 0.08);
+    border: 1px solid rgba(var(--accent-rgb), 0.3);
+    border-radius: 3px;
+
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.achievement[data-theme="cyberpunk"]
+.achievement-particle {
+    border-radius: 0;
+
+    width: calc(var(--size) * 2.4);
+    height: calc(var(--size) * 0.55);
+
+    background: rgb(var(--accent-rgb));
+
+    animation-name: cyber-particle-travel;
+    animation-timing-function: linear;
+}
+
+.achievement[data-theme="cyberpunk"]
+.achievement-particle:nth-child(3n) {
+    height: calc(var(--size) * 0.4);
+
+    background: #22d3ee;
+}
+
+.achievement[data-theme="cyberpunk"]::before {
+    background: linear-gradient(
+        90deg,
+        transparent 35%,
+        rgba(34, 211, 238, 0.08) 43%,
+        rgba(34, 211, 238, 0.3) 49%,
+        transparent 52%
+    );
+}
+
+@keyframes cyber-particle-travel {
+    0% {
+        opacity: 0;
+
+        transform:
+            translate(-50%, -50%)
+            scaleX(0.3);
+    }
+
+    12% {
+        opacity: 1;
+    }
+
+    70% {
+        opacity: 0.9;
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+            translate(-50%, -50%)
+            translate(var(--dx), var(--dy))
+            scaleX(0.5);
+    }
+}
+
+@keyframes cyber-enter {
+    0% {
+        opacity: 0;
+
+        transform:
+            translateX(var(--slide-distance))
+            scale(0.95);
+    }
+
+    75% {
+        opacity: 1;
+
+        transform:
+            translateX(0)
+            scale(1.015);
+    }
+
+    100% {
+        opacity: 1;
+
+        transform:
+            translateX(0)
+            scale(1);
+    }
+}
+
+@keyframes cyber-glow {
+    0%, 100% {
+        box-shadow:
+            var(--cyber-shadow),
+            0 0 20px rgba(var(--accent-rgb), 0.25);
+    }
+
+    45% {
+        box-shadow:
+            var(--cyber-shadow),
+            0 0 38px rgba(var(--accent-rgb), 0.6);
+    }
+}
+
+.achievement[data-theme="cyberpunk"].is-entering {
+    animation: cyber-enter 0.45s ease-out both;
+}
+
+.achievement[data-theme="cyberpunk"][data-rarity="rare"].is-entering,
+.achievement[data-theme="cyberpunk"][data-rarity="epic"].is-entering,
+.achievement[data-theme="cyberpunk"][data-rarity="legendary"].is-entering {
+    animation:
+        cyber-enter 0.45s ease-out both,
+        cyber-glow 1.2s ease-out 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .achievement[data-theme="cyberpunk"].is-entering,
+    .achievement[data-theme="cyberpunk"][data-rarity].is-entering {
         animation-duration: 1ms;
         animation-delay: 0ms;
     }
