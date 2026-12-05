@@ -624,3 +624,33 @@ body.overlay-page {
 .custom-achievement[data-rarity="legendary"] {
     border-left: 3px solid #e9b95d;
 }
+
+.catalog-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+
+    margin-bottom: 16px;
+    padding: 14px;
+
+    background: #111620;
+    border: 1px solid #374151;
+    border-radius: 8px;
+}
+
+.catalog-tools label {
+    flex-basis: 100%;
+    margin-top: 4px;
+}
+
+.catalog-tools button {
+    background: #202735;
+    color: #ffffff;
+
+    border: 1px solid #374151;
+}
+
+.catalog-tools button:hover {
+    background: #374151;
+} 

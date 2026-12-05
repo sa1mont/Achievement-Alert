@@ -67,11 +67,11 @@ function loadCatalog() {
 
 let customAchievements = loadCatalog();
 
-function saveCatalog() {
+function saveCatalog(items = customAchievements) {
     try {
         localStorage.setItem(
             CATALOG_KEY,
-            JSON.stringify(customAchievements)
+            JSON.stringify(items)
         );
 
         return true;

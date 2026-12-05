@@ -10,6 +10,7 @@
     <script src="connection.js" defer></script>
     <script src="control.js" defer></script>
     <script src="editor.js" defer></script>
+    <script src="catalog-transfer.js" defer></script>
 </head>
 <body>
     <main class="control-layout">
@@ -177,6 +178,37 @@
             <p id="editor-status" aria-live="polite"></p>
 
             <h3>Мои достижения</h3>
+
+            <div class="catalog-tools">
+                <button type="button" id="export-catalog">
+                    Экспорт JSON
+                </button>
+
+                <button type="button" id="import-catalog">
+                    Импорт JSON
+                </button>
+
+                <label for="import-mode">
+                    Режим импорта
+                </label>
+
+                <select id="import-mode">
+                    <option value="merge">
+                        Объединить с текущей коллекцией
+                    </option>
+
+                    <option value="replace">
+                        Заменить коллекцию
+                    </option>
+                </select>
+
+                <input
+                    type="file"
+                    id="catalog-file"
+                    accept=".json,application/json"
+                    hidden
+                >
+            </div>
 
             <div id="custom-achievements"></div>
 
