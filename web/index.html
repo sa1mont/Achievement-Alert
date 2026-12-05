@@ -11,6 +11,7 @@
     <script src="control.js" defer></script>
     <script src="editor.js" defer></script>
     <script src="catalog-transfer.js" defer></script>
+    <script src="history.js" defer></script>
 </head>
 <body>
     <main class="control-layout">
@@ -211,6 +212,53 @@
             </div>
 
             <div id="custom-achievements"></div>
+
+        </section>
+
+        <section class="history-panel">
+
+            <h2>Achievement History</h2>
+
+            <div class="history-stats">
+                <div>
+                    <span>Всего событий</span>
+                    <strong id="history-count">0</strong>
+                </div>
+
+                <div>
+                    <span>Получено XP</span>
+                    <strong id="history-xp">0</strong>
+                </div>
+
+                <div>
+                    <span>Легендарных</span>
+                    <strong id="history-legendary">0</strong>
+                </div>
+            </div>
+
+            <div class="history-controls">
+
+                <label for="history-rarity">
+                    Фильтр по редкости
+                </label>
+
+                <select id="history-rarity">
+                    <option value="">Все достижения</option>
+                    <option value="common">Common</option>
+                    <option value="rare">Rare</option>
+                    <option value="epic">Epic</option>
+                    <option value="legendary">Legendary</option>
+                </select>
+
+                <button type="button" id="refresh-history">
+                    Обновить
+                </button>
+
+            </div>
+
+            <p id="history-status" aria-live="polite"></p>
+
+            <div id="history-list"></div>
 
         </section>
     </main>

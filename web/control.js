@@ -85,6 +85,26 @@ const connection = createConnection("control", {
             type: "settings",
             settings: widgetSettings
         });
+
+        window.dispatchEvent(
+            new Event("history-updated")
+        );
+    },
+
+    onMessage: (message) => {
+        if (message.type === "history_updated") {
+            window.dispatchEvent(
+                new Event("history-updated")
+            );
+        }
+
+        if (message.type === "history_error") {
+            window.dispatchEvent(
+                new CustomEvent("history-error", {
+                    detail: message.message
+                })
+            );
+        }
     }
 });
 
