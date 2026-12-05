@@ -2,10 +2,11 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Achievement Alert</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>Achievement Alert · Control Panel</title>
+    <link rel="stylesheet" href="control-panel.css">
 
-    <link rel="stylesheet" href="style.css">
     <script src="settings.js" defer></script>
     <script src="connection.js" defer></script>
     <script src="control.js" defer></script>
@@ -13,263 +14,296 @@
     <script src="catalog-transfer.js" defer></script>
     <script src="history.js" defer></script>
 </head>
-<body>
-    <main class="control-layout">
-        <div class="test-panel">
-            <fieldset class="settings-panel">
-                <legend>Widget Settings</legend>
-
-                <label for="setting-volume">
-                    Громкость:
-                    <output id="volume-value">50%</output>
-                </label>
-
-                <input
-                    type="range"
-                    id="setting-volume"
-                    min="0"
-                    max="100"
-                    step="5"
-                    value="50"
-                >
-
-                <label for="setting-duration">
-                    Время отображения:
-                    <output id="duration-value">4 сек.</output>
-                </label>
-
-                <input
-                    type="range"
-                    id="setting-duration"
-                    min="3"
-                    max="10"
-                    step="0.5"
-                    value="4"
-                >
-
-                <label for="setting-particles">
-                    Интенсивность частиц:
-                    <output id="particles-value">100%</output>
-                </label>
-
-                <input
-                    type="range"
-                    id="setting-particles"
-                    min="0"
-                    max="200"
-                    step="25"
-                    value="100"
-                >
-
-                <label for="setting-position">
-                    Положение уведомления
-                </label>
-
-                <select id="setting-position">
-                    <option value="top-right">Сверху справа</option>
-                    <option value="top-left">Сверху слева</option>
-                    <option value="bottom-right">Снизу справа</option>
-                    <option value="bottom-left">Снизу слева</option>
-                </select>
-
-                <button type="button" id="reset-settings">
-                    Сбросить настройки
-                </button>
-
-            </fieldset>
-            <a href="overlay.html"
-                target="_blank"
-                rel="noopener"
-                class="overlay-link">
-
-                    Открыть Overlay ↗
-
+<body class="control-page">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a href="#overview" class="brand" aria-label="Achievement Alert, начало страницы">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none">
+                        <path d="M9 6h14v8c0 5-3 8-7 8s-7-3-7-8V6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                        <path d="M9 8H4v4c0 3 2 5 6 5M23 8h5v4c0 3-2 5-6 5M16 22v4m-6 0h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                        <path d="m16 9 1.2 2.6 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4L16 9Z" fill="currentColor"/>
+                    </svg>
+                </span>
+                <span>
+                    <strong>Achievement</strong>
+                    <span class="brand-second">Alert <span class="version">v0.13.0</span></span>
+                </span>
             </a>
-            <h2>Achievement Alert</h2>
-
-            <div id="connection-status"
-                class="connection-status"
-                data-state="connecting">
-
-                Подключение...
-
-            </div>
-
-            <button data-achievement="first_commit">
-                Обычное достижение
-            </button>
-
-            <button data-achievement="bug_hunter">
-                Редкое достижение
-            </button>
-
-            <button data-achievement="creator">
-                Эпическое достижение
-            </button>
-
-            <button data-achievement="master">
-                Легендарное достижение
-            </button>
-        </div>
-
-        <section class="editor-panel">
-            <h2>Achievement Editor</h2>
-
-            <form id="achievement-editor">
-
-                <label for="editor-title">
-                    Название
-                </label>
-                <input id="editor-title"
-                    name="title"
-                    maxlength="80"
-                    required>
-
-                <label for="editor-description">
-                    Описание
-                </label>
-                <textarea id="editor-description"
-                        name="description"
-                        maxlength="160"
-                        rows="3"></textarea>
-
-                <label for="editor-icon">
-                    Иконка
-                </label>
-                <input id="editor-icon"
-                    name="icon"
-                    value="🏆"
-                    maxlength="24"
-                    required>
-
-                <label for="editor-rarity">
-                    Редкость
-                </label>
-                <select id="editor-rarity" name="rarity">
-                    <option value="common">Common</option>
-                    <option value="rare">Rare</option>
-                    <option value="epic">Epic</option>
-                    <option value="legendary">Legendary</option>
-                </select>
-
-                <label for="editor-reward">
-                    Награда (XP)
-                </label>
-                <input id="editor-reward"
-                    name="reward"
-                    type="number"
-                    min="0"
-                    max="100000"
-                    step="1"
-                    value="100"
-                    required>
-
-                <div class="editor-actions">
-                    <button type="submit" id="save-achievement">
-                        Создать достижение
-                    </button>
-
-                    <button type="button" id="cancel-edit" hidden>
-                        Отмена
-                    </button>
-                </div>
-
-            </form>
-
-            <p id="editor-status" aria-live="polite"></p>
-
-            <h3>Мои достижения</h3>
-
-            <div class="catalog-tools">
-                <button type="button" id="export-catalog">
-                    Экспорт JSON
-                </button>
-
-                <button type="button" id="import-catalog">
-                    Импорт JSON
-                </button>
-
-                <label for="import-mode">
-                    Режим импорта
-                </label>
-
-                <select id="import-mode">
-                    <option value="merge">
-                        Объединить с текущей коллекцией
-                    </option>
-
-                    <option value="replace">
-                        Заменить коллекцию
-                    </option>
-                </select>
-
-                <input
-                    type="file"
-                    id="catalog-file"
-                    accept=".json,application/json"
-                    hidden
-                >
-            </div>
-
-            <div id="custom-achievements"></div>
-
-        </section>
-        <label for="setting-theme">
-            Визуальная тема
-        </label>
-
-        <select id="setting-theme">
-            <option value="default">Default</option>
-            <option value="classic-rpg">Classic RPG</option>
-            <option value="cyberpunk">Cyberpunk</option>
-        </select>
-
-        <section class="history-panel">
-
-            <h2>Achievement History</h2>
-
-            <div class="history-stats">
+            <div class="nav-caption">РАБОЧАЯ ОБЛАСТЬ</div>
+            <nav class="sidebar-nav" aria-label="Разделы панели">
+                <a href="#quick-actions">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                    Быстрый запуск
+                </a>
+                <a href="#settings">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="6" r="2" fill="#111620" stroke="currentColor" stroke-width="1.5"/><circle cx="15" cy="12" r="2" fill="#111620" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="18" r="2" fill="#111620" stroke="currentColor" stroke-width="1.5"/></svg>
+                    Настройки
+                </a>
+                <a href="#catalog">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M9 4v16M12 9h6m-6 5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    Каталог
+                </a>
+                <a href="#history">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6M12 7v5l4 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    История
+                </a>
+            </nav>
+            <div class="sidebar-foot">
+                <span class="sidebar-foot-dot"></span>
                 <div>
-                    <span>Всего событий</span>
-                    <strong id="history-count">0</strong>
-                </div>
-
-                <div>
-                    <span>Получено XP</span>
-                    <strong id="history-xp">0</strong>
-                </div>
-
-                <div>
-                    <span>Легендарных</span>
-                    <strong id="history-legendary">0</strong>
+                    <strong>Local Studio</strong>
+                    <span>WebSocket · FastAPI · PostgreSQL</span>
                 </div>
             </div>
+        </aside>
 
-            <div class="history-controls">
+        <main class="workspace" id="overview">
+            <header class="workspace-header">
+                <div class="header-copy">
+                    <p class="eyebrow">ACHIEVEMENT ALERT / CONTROL CENTER</p>
+                    <h1>Панель управления</h1>
+                    <p class="subtitle">Создавай достижения, управляй уведомлениями и отслеживай события.</p>
+                </div>
+                <div class="header-actions">
+                    <div id="connection-status" class="connection-status" data-state="connecting" role="status">
+                        Подключение...
+                    </div>
+                    <a href="overlay.html" target="_blank" rel="noopener" class="button button-primary overlay-link">
+                        Открыть Overlay
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                </div>
+            </header>
 
-                <label for="history-rarity">
-                    Фильтр по редкости
-                </label>
+            <div class="top-grid">
+                <section class="panel quick-panel" id="quick-actions" aria-labelledby="quick-heading">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">01 / TRIGGERS</p>
+                            <h2 id="quick-heading">Быстрый запуск</h2>
+                            <p class="muted">Стандартные достижения одним нажатием.</p>
+                        </div>
+                        <span class="panel-kicker">4 события</span>
+                    </div>
+                    <div class="trigger-grid">
+                        <button class="quick-trigger" type="button" data-achievement="first_commit" data-rarity="common" disabled>
+                            <span class="trigger-top"><span class="trigger-icon" aria-hidden="true">🏅</span><span class="rarity-tag">Common</span></span>
+                            <span class="trigger-name">Первый коммит</span>
+                            <span class="trigger-description">Начать разработку проекта</span>
+                            <span class="trigger-bottom"><span class="trigger-xp">+50 XP</span><span class="trigger-play" aria-hidden="true">▶</span></span>
+                        </button>
+                        <button class="quick-trigger" type="button" data-achievement="bug_hunter" data-rarity="rare" disabled>
+                            <span class="trigger-top"><span class="trigger-icon" aria-hidden="true">🎯</span><span class="rarity-tag">Rare</span></span>
+                            <span class="trigger-name">Охотник за багами</span>
+                            <span class="trigger-description">Исправить сложную ошибку</span>
+                            <span class="trigger-bottom"><span class="trigger-xp">+150 XP</span><span class="trigger-play" aria-hidden="true">▶</span></span>
+                        </button>
+                        <button class="quick-trigger" type="button" data-achievement="creator" data-rarity="epic" disabled>
+                            <span class="trigger-top"><span class="trigger-icon" aria-hidden="true">💎</span><span class="rarity-tag">Epic</span></span>
+                            <span class="trigger-name">Создатель</span>
+                            <span class="trigger-description">Завершить собственный проект</span>
+                            <span class="trigger-bottom"><span class="trigger-xp">+500 XP</span><span class="trigger-play" aria-hidden="true">▶</span></span>
+                        </button>
+                        <button class="quick-trigger" type="button" data-achievement="master" data-rarity="legendary" disabled>
+                            <span class="trigger-top"><span class="trigger-icon" aria-hidden="true">👑</span><span class="rarity-tag">Legendary</span></span>
+                            <span class="trigger-name">Мастер своего дела</span>
+                            <span class="trigger-description">Достичь великой цели</span>
+                            <span class="trigger-bottom"><span class="trigger-xp">+1000 XP</span><span class="trigger-play" aria-hidden="true">▶</span></span>
+                        </button>
+                    </div>
+                    <div class="panel-note">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5m0-8v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        <span>Уведомления отображаются по очереди в подключённых Overlay.</span>
+                    </div>
+                </section>
 
-                <select id="history-rarity">
-                    <option value="">Все достижения</option>
-                    <option value="common">Common</option>
-                    <option value="rare">Rare</option>
-                    <option value="epic">Epic</option>
-                    <option value="legendary">Legendary</option>
-                </select>
+                <section class="panel settings-panel" id="settings" aria-labelledby="settings-heading">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">02 / PREFERENCES</p>
+                            <h2 id="settings-heading">Настройки виджета</h2>
+                            <p class="muted">Управление визуальными и звуковыми эффектами.</p>
+                        </div>
+                    </div>
 
-                <button type="button" id="refresh-history">
-                    Обновить
-                </button>
-
+                    <div class="setting-stack">
+                        <div class="range-field">
+                            <div class="field-heading">
+                                <label for="setting-volume">Громкость</label>
+                                <output id="volume-value" for="setting-volume">50%</output>
+                            </div>
+                            <input type="range" id="setting-volume" min="0" max="100" step="5" value="50">
+                            <div class="range-markers"><span>Тишина</span><span>100%</span></div>
+                        </div>
+                        <div class="range-field">
+                            <div class="field-heading">
+                                <label for="setting-duration">Время отображения</label>
+                                <output id="duration-value" for="setting-duration">4 сек.</output>
+                            </div>
+                            <input type="range" id="setting-duration" min="3" max="10" step="0.5" value="4">
+                            <div class="range-markers"><span>3 сек.</span><span>10 сек.</span></div>
+                        </div>
+                        <div class="range-field">
+                            <div class="field-heading">
+                                <label for="setting-particles">Интенсивность частиц</label>
+                                <output id="particles-value" for="setting-particles">100%</output>
+                            </div>
+                            <input type="range" id="setting-particles" min="0" max="200" step="25" value="100">
+                            <div class="range-markers"><span>Выключены</span><span>200%</span></div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="setting-position">Положение</label>
+                                <select id="setting-position">
+                                    <option value="top-right">Сверху справа</option>
+                                    <option value="top-left">Сверху слева</option>
+                                    <option value="bottom-right">Снизу справа</option>
+                                    <option value="bottom-left">Снизу слева</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="setting-theme">Визуальная тема</label>
+                                <select id="setting-theme">
+                                    <option value="default">Default</option>
+                                    <option value="classic-rpg">Classic RPG</option>
+                                    <option value="cyberpunk">Cyberpunk</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="settings-footer">
+                        <span class="muted">Настройки сохраняются локально.</span>
+                        <button type="button" class="button button-secondary" id="reset-settings">Сбросить</button>
+                    </div>
+                </section>
             </div>
 
-            <p id="history-status" aria-live="polite"></p>
+            <section class="section-block" id="catalog" aria-labelledby="catalog-heading">
+                <div class="section-header">
+                    <div>
+                        <p class="eyebrow">03 / ACHIEVEMENT LIBRARY</p>
+                        <h2 id="catalog-heading">Редактор и коллекция</h2>
+                        <p class="muted">Создавай свои события, сохраняй и переноси коллекции.</p>
+                    </div>
+                </div>
+                <div class="catalog-grid">
+                    <section class="panel editor-panel" aria-labelledby="editor-heading">
+                        <div class="panel-heading compact-heading">
+                            <div>
+                                <h3 id="editor-heading">Achievement Editor</h3>
+                                <p class="muted">Настрой содержимое новой карточки.</p>
+                            </div>
+                        </div>
+                        <form id="achievement-editor">
+                            <div class="field">
+                                <label for="editor-title">Название</label>
+                                <input id="editor-title" name="title" maxlength="80" placeholder="Например, Первый релиз" required>
+                            </div>
+                            <div class="field">
+                                <label for="editor-description">Описание</label>
+                                <textarea id="editor-description" name="description" maxlength="160" rows="3" placeholder="За что получено достижение?"></textarea>
+                            </div>
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="editor-icon">Иконка / Emoji</label>
+                                    <input id="editor-icon" name="icon" value="🏆" maxlength="24" required>
+                                </div>
+                                <div class="field">
+                                    <label for="editor-reward">Награда (XP)</label>
+                                    <input id="editor-reward" name="reward" type="number" min="0" max="100000" step="1" value="100" required>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="editor-rarity">Редкость</label>
+                                <select id="editor-rarity" name="rarity">
+                                    <option value="common">Common</option>
+                                    <option value="rare">Rare</option>
+                                    <option value="epic">Epic</option>
+                                    <option value="legendary">Legendary</option>
+                                </select>
+                            </div>
+                            <div class="editor-actions">
+                                <button type="submit" id="save-achievement" class="button button-primary">Создать достижение</button>
+                                <button type="button" id="cancel-edit" class="button button-secondary" hidden>Отмена</button>
+                            </div>
+                        </form>
+                        <p id="editor-status" aria-live="polite"></p>
+                    </section>
 
-            <div id="history-list"></div>
+                    <section class="panel collection-panel" aria-labelledby="collection-heading">
+                        <div class="panel-heading compact-heading">
+                            <div>
+                                <h3 id="collection-heading">Мои достижения</h3>
+                                <p class="muted">Показывай, редактируй и удаляй свои карточки.</p>
+                            </div>
+                        </div>
+                        <div class="catalog-tools">
+                            <div class="catalog-buttons">
+                                <button type="button" class="button button-secondary" id="export-catalog">Экспорт JSON</button>
+                                <button type="button" class="button button-secondary" id="import-catalog">Импорт JSON</button>
+                            </div>
+                            <div class="field import-field">
+                                <label for="import-mode">Режим импорта</label>
+                                <select id="import-mode">
+                                    <option value="merge">Объединить с коллекцией</option>
+                                    <option value="replace">Заменить коллекцию</option>
+                                </select>
+                            </div>
+                            <input type="file" id="catalog-file" accept=".json,application/json" hidden>
+                        </div>
+                        <div id="custom-achievements"></div>
+                    </section>
+                </div>
+            </section>
 
-        </section>
-    </main>
+            <section class="panel history-panel" id="history" aria-labelledby="history-heading">
+                <div class="panel-heading history-heading">
+                    <div>
+                        <p class="eyebrow">04 / EVENT LOG</p>
+                        <h2 id="history-heading">История достижений</h2>
+                        <p class="muted">События, принятые сервером. Статистика учитывает выбранный фильтр.</p>
+                    </div>
+                    <span class="panel-kicker database-tag"><span></span> PostgreSQL</span>
+                </div>
+                <div class="history-stats">
+                    <div class="stat-card">
+                        <span>Всего событий</span>
+                        <strong id="history-count">0</strong>
+                        <span class="stat-caption">В текущей выборке</span>
+                    </div>
+                    <div class="stat-card stat-xp">
+                        <span>Получено XP</span>
+                        <strong id="history-xp">0</strong>
+                        <span class="stat-caption">Сумма наград</span>
+                    </div>
+                    <div class="stat-card">
+                        <span>Легендарных</span>
+                        <strong id="history-legendary">0</strong>
+                        <span class="stat-caption">Legendary events</span>
+                    </div>
+                </div>
+                <div class="history-controls">
+                    <div class="field">
+                        <label for="history-rarity">Редкость</label>
+                        <select id="history-rarity">
+                            <option value="">Все достижения</option>
+                            <option value="common">Common</option>
+                            <option value="rare">Rare</option>
+                            <option value="epic">Epic</option>
+                            <option value="legendary">Legendary</option>
+                        </select>
+                    </div>
+                    <button type="button" id="refresh-history" class="button button-secondary">Обновить</button>
+                    <p id="history-status" aria-live="polite">Загрузка истории...</p>
+                </div>
+                <div id="history-list"></div>
+            </section>
+            <footer class="workspace-footer">
+                <span>Achievement Alert · v0.13.0</span>
+                <span>Локальная панель управления</span>
+            </footer>
+        </main>
+    </div>
 </body>
 </html>
