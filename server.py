@@ -1,4 +1,5 @@
-import asyncio
+"""Achievement Alert application — HTTP, WebSocket and static frontend."""
+
 import json
 import logging
 from pathlib import Path
@@ -6,99 +7,33 @@ from typing import Literal
 
 from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
-from history import get_history, record_achievement
+from api import router as api_router
+from events import AchievementData, event_service, resolve_achievement
+from history import get_history
+
 
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Achievement Alert")
-
-DEFAULT_ACHIEVEMENTS = {
-    "first_commit": {
-        "title": "Первый коммит",
-        "description": "Начать разработку проекта",
-        "icon": "🏅",
-        "rarity": "common",
-        "reward": 50
-    },
-
-    "bug_hunter": {
-        "title": "Охотник за багами",
-        "description": "Исправить сложную ошибку",
-        "icon": "🎯",
-        "rarity": "rare",
-        "reward": 150
-    },
-
-    "creator": {
-        "title": "Создатель",
-        "description": "Завершить собственный проект",
-        "icon": "💎",
-        "rarity": "epic",
-        "reward": 500
-    },
-
-    "master": {
-        "title": "Мастер своего дела",
-        "description": "Достичь великой цели",
-        "icon": "👑",
-        "rarity": "legendary",
-        "reward": 1000
-    }
-}
+app = FastAPI(
+    title="Achievement Alert",
+    version="0.14.0",
+)
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
 
-overlays: set[WebSocket] = set()
-
-latest_settings: dict | None = None
-
-state_lock = asyncio.Lock()
-
 allowed_origins = {
     "http://127.0.0.1:8000",
-    "http://localhost:8000"
+    "http://localhost:8000",
 }
 
-
-async def broadcast(message: dict):
-    for client in tuple(overlays):
-        try:
-            await client.send_json(message)
-
-        except (WebSocketDisconnect, RuntimeError, OSError):
-            overlays.discard(client)
-            
-
-class AchievementData(BaseModel):
-    model_config = ConfigDict(
-        str_strip_whitespace=True,
-        extra="forbid"
-    )
-
-    title: str = Field(min_length=1, max_length=80)
-    description: str = Field(max_length=160)
-    icon: str = Field(min_length=1, max_length=24)
-
-    rarity: Literal[
-        "common",
-        "rare",
-        "epic",
-        "legendary"
-    ]
-
-    reward: int = Field(ge=0, le=100000, strict=True)
+app.include_router(api_router)
 
 
 @app.websocket("/ws")
-async def websocket_endpoint(
-    websocket: WebSocket,
-    role: str = ""
-):
-    global latest_settings
-
+async def websocket_endpoint(websocket: WebSocket, role: str = ""):
     if (
         role not in {"control", "overlay"}
         or websocket.headers.get("origin") not in allowed_origins
@@ -109,21 +44,12 @@ async def websocket_endpoint(
     await websocket.accept()
 
     try:
-        if role == "overlay":
-            async with state_lock:
-                overlays.add(websocket)
-
-                if latest_settings is not None:
-                    await websocket.send_json({
-                        "type": "settings",
-                        "settings": latest_settings
-                    })
+        await event_service.register(websocket, role)
 
         while True:
             try:
-                message = json.loads(
-                    await websocket.receive_text()
-                )
+                message = json.loads(await websocket.receive_text())
+
             except json.JSONDecodeError:
                 continue
 
@@ -139,94 +65,63 @@ async def websocket_endpoint(
             ):
                 continue
 
-            event = {
-                "type": event_type,
-                "settings": settings
-            }
+            if event_type == "settings":
+                await event_service.update_settings(settings)
+                continue
 
-            if event_type == "unlock":
-                achievement_id = message.get("id")
+            achievement_id = message.get("id")
 
-                if (
-                    not isinstance(achievement_id, str)
-                    or not 1 <= len(achievement_id) <= 100
-                ):
+            if (
+                not isinstance(achievement_id, str)
+                or not 1 <= len(achievement_id) <= 100
+            ):
+                continue
+
+            payload = None
+
+            if "achievement" in message:
+                try:
+                    payload = AchievementData.model_validate(
+                        message["achievement"]
+                    )
+
+                except ValidationError:
                     continue
 
-                if "achievement" in message:
-                    try:
-                        achievement = AchievementData.model_validate(
-                            message["achievement"]
-                        )
+            data = resolve_achievement(achievement_id, payload)
 
-                        data = achievement.model_dump()
+            if data is None:
+                continue
 
-                    except ValidationError:
-                        continue
+            try:
+                await event_service.unlock(
+                    achievement_id,
+                    data,
+                    settings,
+                )
 
-                else:
-                    data = DEFAULT_ACHIEVEMENTS.get(achievement_id)
-
-                    if data is None:
-                        continue
-
-                event["id"] = achievement_id
-                event["achievement"] = data
-
-            async with state_lock:
-                if event_type == "unlock":
-                    try:
-                        await record_achievement(
-                            event["id"],
-                            event["achievement"]
-                        )
-
-                    except SQLAlchemyError:
-                        logger.exception("Failed to record achievement")
-
-                        await websocket.send_json({
-                            "type": "history_error",
-                            "message": "Не удалось сохранить событие"
-                        })
-
-                        continue
-
-                latest_settings = settings
-
-                await broadcast(event)
-
-            if event_type == "unlock":
-                await websocket.send_json({
-                    "type": "history_updated"
-                })
+            except SQLAlchemyError:
+                logger.exception("Failed to persist WebSocket achievement event")
+                await event_service.send_history_error(websocket)
 
     except WebSocketDisconnect:
         pass
 
     finally:
-        overlays.discard(websocket)
+        event_service.unregister(websocket)
 
 
-@app.get("/api/history")
+@app.get("/api/history", tags=["History"])
 async def history_endpoint(
-    rarity: Literal[
-        "common",
-        "rare",
-        "epic",
-        "legendary"
-    ] | None = None,
-
-    limit: int = Query(
-        default=100,
-        ge=1,
-        le=500
-    )
+    rarity: Literal["common", "rare", "epic", "legendary"] | None = None,
+    limit: int = Query(default=100, ge=1, le=500),
 ):
     return await get_history(rarity, limit)
 
 
+# Keep static mounting last so API and WebSocket routes remain reachable.
 app.mount(
     "/",
     StaticFiles(directory=WEB_DIR, html=True),
-    name="web"
+    name="web",
 )
