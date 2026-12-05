@@ -151,6 +151,8 @@ function playNextAchievement() {
 
     renderAchievement(data);
 
+    achievement.dataset.theme = widgetSettings.theme;
+
     achievement.hidden = false;
 
     achievement.classList.remove(

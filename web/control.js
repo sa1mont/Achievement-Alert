@@ -2,7 +2,8 @@ const controls = {
     volume: document.getElementById("setting-volume"),
     duration: document.getElementById("setting-duration"),
     particles: document.getElementById("setting-particles"),
-    position: document.getElementById("setting-position")
+    position: document.getElementById("setting-position"),
+    theme: document.getElementById("setting-theme")
 };
 
 const resetButton = document.getElementById("reset-settings");
@@ -12,6 +13,7 @@ function renderSettings() {
     controls.duration.value = widgetSettings.duration;
     controls.particles.value = widgetSettings.particles;
     controls.position.value = widgetSettings.position;
+    controls.theme.value = widgetSettings.theme;
 
     document.getElementById("volume-value").textContent =
         `${widgetSettings.volume}%`;
@@ -33,12 +35,12 @@ function publishSettings() {
 }
 
 Object.entries(controls).forEach(([key, control]) => {
-    const eventName = key === "position"
-        ? "change"
-        : "input";
+    const isSelect = control.tagName === "SELECT";
+
+    const eventName = isSelect ? "change" : "input";
 
     control.addEventListener(eventName, () => {
-        widgetSettings[key] = key === "position"
+        widgetSettings[key] = isSelect
             ? control.value
             : Number(control.value);
 
