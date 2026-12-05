@@ -13,12 +13,11 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import SQLAlchemyError
 
 from events import (
-    AchievementData,
     DEFAULT_ACHIEVEMENTS,
+    AchievementData,
     event_service,
     resolve_achievement,
 )
-
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 

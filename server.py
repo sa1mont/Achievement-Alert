@@ -14,12 +14,11 @@ from api import router as api_router
 from events import AchievementData, event_service, resolve_achievement
 from history import get_history
 
-
 logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="Achievement Alert",
-    version="0.14.0",
+    version="1.0.0"
 )
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
