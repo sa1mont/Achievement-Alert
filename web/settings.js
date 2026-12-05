@@ -4,7 +4,8 @@ const defaultSettings = {
     volume: 50,
     duration: 4,
     particles: 100,
-    position: "top-right"
+    position: "top-right",
+    theme: "default"
 };
 
 function normalizeSettings(data) {
@@ -33,7 +34,12 @@ function normalizeSettings(data) {
 
         position: positions.includes(settings.position)
             ? settings.position
-            : "top-right"
+            : "top-right",
+        
+        theme: ["default", "classic-rpg"]
+            .includes(settings.theme)
+                ? settings.theme
+                : "default"
     };
 }
 

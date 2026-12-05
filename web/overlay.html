@@ -9,6 +9,7 @@
     <title>Achievement Overlay</title>
 
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="themes.css">
 
     <script src="settings.js" defer></script>
     <script src="connection.js" defer></script>
@@ -19,9 +20,17 @@
 <body class="overlay-page">
 
     <div class="achievement"
-         id="achievement"
-         data-rarity="common"
-         hidden>
+        id="achievement"
+        data-rarity="common"
+        data-theme="default"
+        hidden>
+
+        <div class="achievement-frame" aria-hidden="true">
+            <span class="corner top-left"></span>
+            <span class="corner top-right"></span>
+            <span class="corner bottom-left"></span>
+            <span class="corner bottom-right"></span>
+        </div>
 
         <div class="achievement-particles"
              aria-hidden="true"></div>
